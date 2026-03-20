@@ -1,0 +1,108 @@
+# --- Gestión de Categorías ---
+  /categories:
+    get:
+      summary: Listar todas las categorías
+      description: Obtiene las categorías disponibles (ej. Programación, Diseño, Marketing).
+      responses:
+        '200':
+          description: Lista de categorías.
+    post:
+      summary: Crear nueva categoría
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application: json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+                slug: { type: string }
+      responses:
+        '201':
+          description: Categoría creada.
+
+  # --- Moderación y Gestión Individual ---
+  /testimonials/{id}:
+    get:
+      summary: Detalle de un testimonio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Datos detallados del testimonio.
+    put:
+      summary: Actualizar testimonio
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application: json:
+            schema:
+              $ref: '#/components/schemas/TestimonialInput'
+      responses:
+        '200':
+          description: Testimonio actualizado correctamente.
+    delete:
+      summary: Eliminar testimonio
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204':
+          description: Testimonio eliminado.
+
+  # --- Analítica de Impacto ---
+  /analytics/testimonials/{id}/click:
+    post:
+      summary: Registrar interacción
+      description: Incrementa el contador de clics o vistas de un testimonio específico (usado por el widget externo).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Interacción registrada.
+
+  /analytics/report:
+    get:
+      summary: Reporte general para el Admin
+      security:
+        - bearerAuth: []
+      description: Devuelve métricas de engagement (vistas totales, testimonios más populares).
+      responses:
+        '200':
+          description: Datos de analítica para el Dashboard.
+
+  # --- Autenticación ---
+  /auth/login:
+    post:
+      summary: Iniciar sesión
+      description: Intercambia credenciales por un token JWT.
+      requestBody:
+        required: true
+        content:
+          application: json:
+            schema:
+              type: object
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        '200':
+          description: Login exitoso. Devuelve token.
